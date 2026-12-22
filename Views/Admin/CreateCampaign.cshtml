@@ -1,0 +1,54 @@
+@model Campaign
+@{
+    ViewData["Title"] = "Yeni Kampanya Ekle";
+}
+
+<div class="row">
+    <div class="col-md-6">
+        <h2>Yeni Kampanya Ekle</h2>
+        <p class="text-muted">Aşağıdaki alanları doldurarak yeni bir bağış kampanyası oluşturabilirsiniz.</p>
+
+        @if (TempData["AdminError"] != null)
+        {
+            <div class="alert alert-danger">@TempData["AdminError"]</div>
+        }
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger">
+                <div asp-validation-summary="All"></div>
+            </div>
+        }
+
+        <form asp-action="CreateCampaign" method="post">
+            <div class="mb-3">
+                <label class="form-label">Kampanya Başlığı</label>
+                <input asp-for="Title" class="form-control" placeholder="Örn: Afet Yardım Fonu" required />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Açıklama</label>
+                <textarea asp-for="Description" class="form-control" rows="3" placeholder="Kampanya hakkında detaylı bilgi"></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Kategori</label>
+                <input asp-for="CategoryName" type="text" class="form-control" placeholder="Örn: Eğitim, Sağlık, Afet..." required />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Şehir</label>
+                <select asp-for="CityId" asp-items="ViewBag.Cities" class="form-control" required>
+                    <option value="">-- Şehir Seçiniz --</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Hedef Tutar (TL)</label>
+                <input asp-for="TargetAmount" type="number" step="0.01" min="1" class="form-control" placeholder="Örn: 50000" required />
+            </div>
+
+            <button type="submit" class="btn btn-primary">Kampanyayı Kaydet</button>
+            <a asp-controller="Admin" asp-action="Campaigns" class="btn btn-secondary">İptal</a>
+        </form>
+    </div>
+</div>

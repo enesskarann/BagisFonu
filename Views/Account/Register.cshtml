@@ -1,0 +1,54 @@
+@{
+    ViewData["Title"] = "Kayıt Ol";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-5">
+        <div class="card border">
+            <div class="card-body p-4">
+                <h2 class="card-title mb-2">Kayıt Ol</h2>
+                <p class="text-muted mb-4">Yeni üye kaydı oluşturun. Kayıt olduktan hemen sonra giriş yapabilirsiniz.</p>
+
+                @if (ViewBag.Hata != null)
+                {
+                    <div class="alert alert-danger">@ViewBag.Hata</div>
+                }
+
+                <form asp-controller="Account" asp-action="Register" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label class="form-label">Ad Soyad</label>
+                        <input type="text" name="fullName" value="@ViewBag.FullName" class="form-control" placeholder="Adınız ve soyadınız" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Kullanıcı Adı</label>
+                        <input type="text" name="username" value="@ViewBag.Username" class="form-control" placeholder="Kullanıcı adı belirleyin" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Şifre</label>
+                        <input type="password" name="password" class="form-control" placeholder="Şifre belirleyin" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Şifre Tekrar</label>
+                        <input type="password" name="confirmPassword" class="form-control" placeholder="Şifrenizi tekrar girin" required />
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success">Kayıt Ol</button>
+                    </div>
+                </form>
+
+                <hr class="my-4" />
+
+                <div class="text-center">
+                    <span class="text-muted">Zaten hesabınız var mı?</span>
+                    <a asp-controller="Account" asp-action="Login" class="fw-semibold text-decoration-none ms-1">Giriş Yap</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,44 @@
+@model Donation
+@{
+    ViewData["Title"] = "Bağış Güncelle";
+}
+
+<div class="row justify-content-center mt-3">
+    <div class="col-md-6">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2>Onay Bekleyen Bağışı Güncelle</h2>
+            <a asp-action="MyDonations" class="btn btn-secondary">Bağış Geçmişime Dön</a>
+        </div>
+
+        @if (ViewBag.Hata != null)
+        {
+            <div class="alert alert-danger">@ViewBag.Hata</div>
+        }
+
+        <div class="card border">
+            <div class="card-body">
+                <form asp-action="EditDonation" asp-route-id="@Model.Id" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label class="form-label">Kampanya</label>
+                        <select name="campaignId" asp-items="ViewBag.Campaigns" class="form-select" required></select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Bağış Tutarı (TL)</label>
+                        <input type="number" name="amount" value="@Model.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture)" step="0.01" min="1" class="form-control" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Bağış Notu (İsteğe Bağlı)</label>
+                        <textarea name="message" class="form-control" rows="3">@Model.Message</textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Değişiklikleri Kaydet</button>
+                    <a asp-action="MyDonations" class="btn btn-link">İptal</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

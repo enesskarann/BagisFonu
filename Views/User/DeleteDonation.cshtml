@@ -1,0 +1,35 @@
+@model Donation
+@{
+    ViewData["Title"] = "Bağış Sil";
+}
+
+<div class="row justify-content-center mt-3">
+    <div class="col-md-6">
+        <div class="card border border-danger">
+            <div class="card-body">
+                <h2 class="card-title text-danger mb-3">Bağış Kaydını Sil</h2>
+                <p>Aşağıdaki bağış kaydı çöp kutusuna taşınacaktır (Soft Delete). Devam etmek istediğinizden emin misiniz?</p>
+
+                <dl class="row mb-4">
+                    <dt class="col-sm-4">Kampanya</dt>
+                    <dd class="col-sm-8">@(Model.Campaign?.Title ?? "-")</dd>
+
+                    <dt class="col-sm-4">Bağış Tutarı</dt>
+                    <dd class="col-sm-8">@Model.Amount.ToString("N2") TL</dd>
+
+                    <dt class="col-sm-4">Not</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Message) ? "-" : Model.Message)</dd>
+
+                    <dt class="col-sm-4">Tarih</dt>
+                    <dd class="col-sm-8">@Model.DonationDate.ToString("dd.MM.yyyy HH:mm")</dd>
+                </dl>
+
+                <form asp-action="DeleteDonation" asp-route-id="@Model.Id" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-danger">Evet, Bağışı Sil</button>
+                    <a asp-action="MyDonations" class="btn btn-secondary ms-2">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

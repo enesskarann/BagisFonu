@@ -1,0 +1,100 @@
+@model List<User>
+@{
+    ViewData["Title"] = "Kullanıcı ve Rol Yönetimi";
+    var rolesSelectList = ViewBag.Roles as SelectList;
+    var currentUserId = Context.Session.GetInt32("UserId");
+}
+
+<div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2>Kullanıcı ve Rol Yönetimi</h2>
+            <p class="text-muted mb-0">Bekleyen üyeleri onaylayabilir ve kullanıcı rollerini güncelleyebilirsiniz.</p>
+        </div>
+        <a asp-action="Index" class="btn btn-secondary">Yönetim Paneline Dön</a>
+    </div>
+
+    @if (TempData["AdminSuccess"] != null)
+    {
+        <div class="alert alert-success">@TempData["AdminSuccess"]</div>
+    }
+
+    @if (TempData["AdminError"] != null)
+    {
+        <div class="alert alert-danger">@TempData["AdminError"]</div>
+    }
+
+    <table class="table table-bordered table-striped align-middle mt-3">
+        <thead>
+            <tr>
+                <th style="width: 60px;">ID</th>
+                <th>Ad Soyad</th>
+                <th>Kullanıcı Adı</th>
+                <th>Onay Durumu</th>
+                <th>Mevcut Rol</th>
+                <th style="width: 280px;">Rol Değiştir</th>
+                <th style="width: 140px;">Onay İşlemi</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var u in Model)
+                {
+                    <tr>
+                        <td>@u.Id</td>
+                        <td><strong>@u.FullName</strong></td>
+                        <td><code>@u.Username</code></td>
+                        <td>
+                            @if (u.IsApproved)
+                            {
+                                <span class="badge bg-success">Onaylı</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">Onay Bekliyor</span>
+                            }
+                        </td>
+                        <td>@(u.Role?.RoleName ?? "-")</td>
+                        <td>
+                            <form asp-action="ChangeUserRole" method="post" class="d-flex gap-2 align-items-center">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@u.Id" />
+                                @{
+                                    var rowSelectList = rolesSelectList != null
+                                        ? new SelectList(rolesSelectList.Items, "Id", "RoleName", u.RoleId)
+                                        : new SelectList(Enumerable.Empty<SelectListItem>());
+                                }
+                                <select name="roleId" asp-items="rowSelectList" class="form-select form-select-sm"></select>
+                                <button type="submit" class="btn btn-sm btn-primary"
+                                        disabled="@(currentUserId.HasValue && currentUserId.Value == u.Id)">
+                                    Kaydet
+                                </button>
+                            </form>
+                        </td>
+                        <td>
+                            @if (!u.IsApproved)
+                            {
+                                <form asp-action="ApproveUser" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@u.Id" />
+                                    <button type="submit" class="btn btn-sm btn-success w-100">Onayla</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">Aktif</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="7" class="text-center">Kayıtlı kullanıcı bulunamadı.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

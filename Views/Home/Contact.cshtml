@@ -1,0 +1,76 @@
+@{
+    ViewData["Title"] = "İletişim";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="bg-white border rounded p-4 mb-4">
+            <h2 class="mb-2">İletişim</h2>
+            <p class="text-muted mb-0">
+                İletişim bilgileri ve bağış süreciyle ilgili sık sorulan sorular.
+            </p>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-5">
+                <div class="card border h-100">
+                    <div class="card-body p-4">
+                        <h4 class="card-title mb-3">Kurumsal İletişim Bilgileri</h4>
+                        <p class="small text-muted mb-3">
+                        </p>
+                        <dl class="row mb-0">
+                            <dt class="col-sm-5">Adres</dt>
+                            <dd class="col-sm-7 text-muted">Güzeloba Mahallesi, 2374 Sokak No: 6, Muratpaşa / Antalya</dd>
+
+                            <dt class="col-sm-5">Örnek Telefon</dt>
+                            <dd class="col-sm-7 text-muted">+90 (552) 278 50 08</dd>
+
+                            <dt class="col-sm-5">E-posta</dt>
+                            <dd class="col-sm-7 text-muted">eneskaran.gm@gmail.com</dd>
+
+                            <dt class="col-sm-5">Çalışma Saatleri</dt>
+                            <dd class="col-sm-7 text-muted mb-0">Hafta içi 09:00 - 17:00</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-7">
+                <div class="card border h-100">
+                    <div class="card-body p-4">
+                        <h4 class="card-title mb-3">Sık Sorulan Sorular</h4>
+
+                        <div class="mb-3 pb-3 border-bottom">
+                            <div class="fw-semibold mb-1">Bağışım neden onay bekliyor?</div>
+                            <p class="small text-muted mb-0">
+                                Oluşturulan her bağış kaydı önce yönetici kontrolüne düşer. Yönetici onayladığında bağış tutarı
+                                ilgili kampanyanın toplanan tutarına eklenir.
+                            </p>
+                        </div>
+
+                        <div class="mb-3 pb-3 border-bottom">
+                            <div class="fw-semibold mb-1">Dekontu ne zaman yükleyebilirim?</div>
+                            <p class="small text-muted mb-0">
+                                Dekont veya belge yükleme alanı yalnızca durumu "Onaylandı" olan bağış kayıtları için açılır.
+                                Onay sonrasında Bağış Geçmişim sayfasından belge yükleyebilirsiniz.
+                            </p>
+                        </div>
+
+                        <div>
+                            <div class="fw-semibold mb-1">Onaylanmış bağışı neden silemiyorum?</div>
+                            <p class="small text-muted mb-0">
+                                Onaylanan bağışlar kampanya bakiyesine yansıtıldığı ve raporlara dahil edildiği için üye tarafından
+                                düzenlenemez veya silinemez. Yalnızca onay bekleyen bağışlarda değişiklik yapılabilir.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a asp-controller="Home" asp-action="About" class="btn btn-outline-secondary">Hakkımızda</a>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Ana Sayfaya Dön</a>
+        </div>
+    </div>
+</div>

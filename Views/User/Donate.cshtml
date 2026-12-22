@@ -1,0 +1,68 @@
+@{
+    ViewData["Title"] = "Bağış Yap";
+    var selectedCampaign = ViewBag.SelectedCampaign as Campaign;
+}
+
+<div class="row justify-content-center mt-3">
+    <div class="col-md-6">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2>Bağış Yap</h2>
+            <a asp-action="Index" class="btn btn-secondary">Kampanyalara Dön</a>
+        </div>
+
+        @if (TempData["Hata"] != null)
+        {
+            <div class="alert alert-danger">@TempData["Hata"]</div>
+        }
+
+        @if (selectedCampaign != null)
+        {
+            <div class="card mb-3 bg-light">
+                <div class="card-body">
+                    <h5 class="card-title mb-1">@selectedCampaign.Title</h5>
+                    <p class="text-muted small mb-2">
+                        @(string.IsNullOrWhiteSpace(selectedCampaign.CategoryName) ? "-" : selectedCampaign.CategoryName) | @(selectedCampaign.City?.CityName ?? "-")
+                    </p>
+                    <p class="card-text mb-2">@selectedCampaign.Description</p>
+                    <div class="small">
+                        <strong>Toplanan:</strong> @selectedCampaign.CurrentAmount.ToString("N2") TL /
+                        <strong>Hedef:</strong> @selectedCampaign.TargetAmount.ToString("N2") TL
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="card border">
+            <div class="card-body">
+                <form asp-action="Donate" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label class="form-label">Bağışçı</label>
+                        <input type="text" class="form-control" value="@ViewBag.UserFullName" disabled />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Kampanya</label>
+                        <select name="campaignId" asp-items="ViewBag.Campaigns" class="form-select" required>
+                            <option value="">-- Kampanya Seçiniz --</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Bağış Tutarı (TL)</label>
+                        <input type="number" name="amount" step="0.01" min="1" class="form-control" placeholder="Örn: 500" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Bağış Notu (İsteğe Bağlı)</label>
+                        <textarea name="message" class="form-control" rows="3" placeholder="Kampanyaya mesajınızı yazabilirsiniz"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-success">Bağışı Tamamla</button>
+                    <a asp-action="Index" class="btn btn-link">İptal</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

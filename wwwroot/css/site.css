@@ -1,0 +1,142 @@
+/* Açık mavi - beyaz sade tema */
+:root {
+    --mavi: #0277BD;
+    --mavi-koyu: #015F96;
+    --mavi-acik: #EAF6FC;
+    --bs-primary: #0277BD;
+    --bs-primary-rgb: 2, 119, 189;
+    --bs-link-color: #0277BD;
+    --bs-link-hover-color: #015F96;
+}
+
+/* Sayfa düzeni ve footer'ı en altta tutma */
+html {
+    font-size: 15px;
+    height: 100%;
+}
+
+body {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    background-color: #F5FAFD;
+    color: #212529;
+}
+
+/* Üst menü */
+.navbar {
+    background-color: #FFFFFF;
+    border-bottom: 2px solid var(--mavi);
+}
+
+    .navbar .navbar-brand {
+        color: var(--mavi);
+        font-weight: 700;
+    }
+
+    .navbar .nav-link {
+        color: #334155;
+        font-weight: 500;
+    }
+
+        .navbar .nav-link:hover,
+        .navbar .nav-link.active {
+            color: var(--mavi);
+        }
+
+        .navbar .nav-link.active {
+            font-weight: 700;
+            border-bottom: 2px solid var(--mavi);
+        }
+
+/* Ana butonlar */
+.btn-primary {
+    --bs-btn-bg: #0277BD;
+    --bs-btn-border-color: #0277BD;
+    --bs-btn-hover-bg: #015F96;
+    --bs-btn-hover-border-color: #015F96;
+    --bs-btn-active-bg: #015F96;
+    --bs-btn-active-border-color: #015F96;
+    background-color: var(--mavi);
+    border-color: var(--mavi);
+    color: #FFFFFF;
+}
+
+    .btn-primary:hover,
+    .btn-primary:focus {
+        background-color: var(--mavi-koyu);
+        border-color: var(--mavi-koyu);
+        color: #FFFFFF;
+    }
+
+.btn-outline-primary {
+    --bs-btn-color: #0277BD;
+    --bs-btn-border-color: #0277BD;
+    --bs-btn-hover-bg: #0277BD;
+    --bs-btn-hover-border-color: #0277BD;
+    color: var(--mavi);
+    border-color: var(--mavi);
+}
+
+    .btn-outline-primary:hover,
+    .btn-outline-primary:focus {
+        background-color: var(--mavi);
+        border-color: var(--mavi);
+        color: #FFFFFF;
+    }
+
+/* Form odak çerçevesi */
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+    border-color: var(--mavi);
+    box-shadow: 0 0 0 0.2rem rgba(2, 119, 189, 0.18);
+}
+
+.form-check-input:checked {
+    background-color: var(--mavi);
+    border-color: var(--mavi);
+}
+
+/* Kartlar ve tablolar */
+.card {
+    border: 1px solid #D9EAF5;
+    background-color: #FFFFFF;
+}
+
+.table thead th {
+    background-color: var(--mavi-acik);
+    color: #1E293B;
+    font-weight: 600;
+    border-bottom: 2px solid #CBE8F6;
+    white-space: nowrap;
+}
+
+.table tbody tr:hover {
+    background-color: var(--mavi-acik);
+}
+
+.progress-bar:not(.bg-success):not(.bg-warning):not(.bg-danger) {
+    background-color: var(--mavi);
+}
+
+/* Alt bilgi (footer) */
+.footer {
+    margin-top: auto;
+    position: static;
+    width: 100%;
+    background-color: #FFFFFF;
+    border-top: 1px solid #D9EAF5;
+    padding: 14px 0;
+}
+
+    .footer a {
+        color: #475569;
+        text-decoration: none;
+    }
+
+        .footer a:hover {
+            color: var(--mavi);
+            text-decoration: underline;
+        }

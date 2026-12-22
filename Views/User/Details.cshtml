@@ -1,0 +1,58 @@
+@model Campaign
+@{
+    ViewData["Title"] = "Kampanya Detayı";
+    int approvedCount = ViewBag.ApprovedDonationCount ?? 0;
+    var pct = Model.TargetAmount > 0 ? Math.Min(100, (int)Math.Round(Model.CurrentAmount / Model.TargetAmount * 100m)) : 0;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <a asp-controller="User" asp-action="Index" class="btn btn-outline-secondary">Kampanyalara Dön</a>
+            <a asp-controller="User" asp-action="Donate" asp-route-id="@Model.Id" class="btn btn-success">Bağış Yap</a>
+        </div>
+
+        <div class="card border">
+            <div class="card-body p-4">
+                <div class="text-muted small mb-2">
+                    @(string.IsNullOrWhiteSpace(Model.CategoryName) ? "-" : Model.CategoryName) / @(Model.City?.CityName ?? "-")
+                </div>
+                <h2 class="mb-3">@Model.Title</h2>
+                <p class="text-muted mb-4">@(string.IsNullOrWhiteSpace(Model.Description) ? "Açıklama girilmemiş." : Model.Description)</p>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-4">
+                        <div class="p-3 rounded bg-light border">
+                            <div class="small text-muted">Hedef Tutar</div>
+                            <div class="fs-5 fw-semibold">@Model.TargetAmount.ToString("N2") TL</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="p-3 rounded bg-light border">
+                            <div class="small text-muted">Toplanan Tutar</div>
+                            <div class="fs-5 fw-semibold">@Model.CurrentAmount.ToString("N2") TL</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="p-3 rounded bg-light border">
+                            <div class="small text-muted">Onaylı Bağış Adedi</div>
+                            <div class="fs-5 fw-semibold text-primary">@approvedCount</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between small text-muted mb-1">
+                    <span>İlerleme Durumu</span>
+                    <strong>%@pct</strong>
+                </div>
+                <div class="progress mb-4" style="height: 10px;">
+                    <div class="progress-bar bg-primary" style="width: @pct%"></div>
+                </div>
+
+                <div class="d-grid">
+                    <a asp-controller="User" asp-action="Donate" asp-route-id="@Model.Id" class="btn btn-primary">Bu Kampanyaya Bağış Yap</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

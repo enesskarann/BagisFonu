@@ -1,0 +1,53 @@
+﻿@{
+    ViewData["Title"] = "Gizlilik Politikası";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="bg-white border rounded p-4 mb-4">
+            <h2 class="mb-2">Gizlilik Politikası</h2>
+            <p class="text-muted mb-0">
+                Bağış Fonu uygulaması kapsamında işlenen veriler, belge erişim kuralları ve oturum yönetimi hakkında bilgilendirme.
+            </p>
+        </div>
+
+        <div class="card border mb-3">
+            <div class="card-body p-4">
+                <h4 class="card-title mb-2">Toplanan Bilgiler</h4>
+                <p class="text-muted mb-0">
+                    Uygulama içerisinde üyelik ve bağış süreçlerinin yürütülebilmesi için ad soyad, kullanıcı adı, bağış tutarları,
+                    bağış sırasında girilen isteğe bağlı notlar ve onay sonrası yüklenen dekont veya belgeler veritabanında saklanır.
+                </p>
+            </div>
+        </div>
+
+        <div class="card border mb-3">
+            <div class="card-body p-4">
+                <h4 class="card-title mb-2">Belgelerin Erişim Kontrolü</h4>
+                <p class="text-muted mb-0">
+                    Yalnızca onaylanmış bağışlar için belge yüklenebilir. Yüklenen dosyalara sadece ilgili bağışı yapan kullanıcı
+                    ve yetkili yönetici erişebilir. Güvenlik amacıyla yalnızca <code>.pdf</code>, <code>.docx</code>, <code>.xlsx</code>,
+                    <code>.jpg</code> ve <code>.png</code> uzantılı dosyalar ile en fazla 5 MB boyutundaki belgeler kabul edilir.
+                </p>
+            </div>
+        </div>
+
+        <div class="card border mb-3">
+            <div class="card-body p-4">
+                <h4 class="card-title mb-2">Oturum ve Yetki Yönetimi</h4>
+                <p class="text-muted mb-0">
+                    Kullanıcı oturumları <code>HttpOnly</code> oturum çerezleri üzerinden yönetilir. Uygulama sayfalarına erişimde
+                    aktif oturum, kullanıcı onay durumu ve rol (Admin / Üye) doğrulaması yapılır.
+                </p>
+            </div>
+        </div>
+
+        <div class="alert alert-secondary border mb-4">
+            Burada yer alan bilgiler uygulamanın mevcut çalışma yapısını açıklar; ticari veya resmi bir kurum taahhüdü niteliği taşımaz.
+        </div>
+
+        <div>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Ana Sayfaya Dön</a>
+        </div>
+    </div>
+</div>

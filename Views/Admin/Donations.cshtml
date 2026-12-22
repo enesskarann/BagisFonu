@@ -1,0 +1,241 @@
+@model List<Donation>
+@{
+    ViewData["Title"] = "Bağış Yönetimi";
+    var filter = ViewBag.Filter as DonationFilterModel ?? new DonationFilterModel();
+    var minVal = filter.MinAmount?.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    var maxVal = filter.MaxAmount?.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    var startVal = filter.StartDate?.ToString("yyyy-MM-dd");
+    var endVal = filter.EndDate?.ToString("yyyy-MM-dd");
+}
+
+<div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h2 class="mb-1">Bağış Yönetimi</h2>
+            <p class="text-muted mb-0">Bağışları onaylayın veya reddedin, belgeleri görüntüleyin ve Excel/PDF raporu indirin.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="Admin" asp-action="ExportDonationsExcel"
+               asp-route-Search="@filter.Search"
+               asp-route-CityId="@filter.CityId"
+               asp-route-ApprovalStatus="@filter.ApprovalStatus"
+               asp-route-MinAmount="@minVal"
+               asp-route-MaxAmount="@maxVal"
+               asp-route-StartDate="@startVal"
+               asp-route-EndDate="@endVal"
+               class="btn btn-success">Excel İndir</a>
+            <a asp-controller="Admin" asp-action="ExportDonationsPdf"
+               asp-route-Search="@filter.Search"
+               asp-route-CityId="@filter.CityId"
+               asp-route-ApprovalStatus="@filter.ApprovalStatus"
+               asp-route-MinAmount="@minVal"
+               asp-route-MaxAmount="@maxVal"
+               asp-route-StartDate="@startVal"
+               asp-route-EndDate="@endVal"
+               class="btn btn-danger">PDF Rapor İndir</a>
+            <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-secondary">Panele Dön</a>
+        </div>
+    </div>
+
+    @if (TempData["AdminSuccess"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["AdminSuccess"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+        </div>
+    }
+
+    @if (TempData["AdminError"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["AdminError"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+        </div>
+    }
+
+    <div class="card border mb-3">
+        <div class="card-body">
+            <form method="get" asp-controller="Admin" asp-action="Donations" class="row g-3 align-items-end">
+                <div class="col-md-4 col-lg-4">
+                    <label class="form-label small mb-1">Arama (Bağışçı / Kampanya / Kategori / Not)</label>
+                    <input type="text" name="Search" value="@filter.Search" class="form-control" placeholder="Anahtar kelime..." />
+                </div>
+                <div class="col-md-4 col-lg-3">
+                    <label class="form-label small mb-1">Şehir</label>
+                    <select name="CityId" asp-items="ViewBag.Cities" class="form-select">
+                        <option value="">Tümü</option>
+                    </select>
+                </div>
+                <div class="col-md-4 col-lg-2">
+                    <label class="form-label small mb-1">Onay Durumu</label>
+                    <select name="ApprovalStatus" class="form-select">
+                        <option value="">Tümü</option>
+                        <option value="Pending" selected="@(filter.ApprovalStatus == "Pending")">Onay Bekliyor</option>
+                        <option value="Approved" selected="@(filter.ApprovalStatus == "Approved")">Onaylandı</option>
+                        <option value="Rejected" selected="@(filter.ApprovalStatus == "Rejected")">Reddedildi</option>
+                    </select>
+                </div>
+                <div class="col-6 col-lg-1">
+                    <label class="form-label small mb-1">Min TL</label>
+                    <input type="number" name="MinAmount" step="0.01" min="0" value="@minVal" class="form-control" placeholder="0" />
+                </div>
+                <div class="col-6 col-lg-2">
+                    <label class="form-label small mb-1">Max TL</label>
+                    <input type="number" name="MaxAmount" step="0.01" min="0" value="@maxVal" class="form-control" placeholder="Max" />
+                </div>
+                <div class="col-md-4 col-lg-3">
+                    <label class="form-label small mb-1">Başlangıç Tarihi</label>
+                    <input type="date" name="StartDate" value="@startVal" class="form-control" />
+                </div>
+                <div class="col-md-4 col-lg-3">
+                    <label class="form-label small mb-1">Bitiş Tarihi</label>
+                    <input type="date" name="EndDate" value="@endVal" class="form-control" />
+                </div>
+                <div class="col-md-4 col-lg-6 d-flex gap-2 justify-content-lg-end">
+                    <button type="submit" class="btn btn-primary px-4">Filtrele</button>
+                    <a asp-controller="Admin" asp-action="Donations" class="btn btn-outline-secondary px-4">Temizle</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="mb-2">
+        <span class="text-muted small">
+            Toplam <strong>@Model.Count</strong> bağış kaydı listeleniyor.
+            @if (Model.Any())
+            {
+                <span class="ms-2">| Listelenen Toplam: <strong>@Model.Sum(d => d.Amount).ToString("N2") TL</strong></span>
+            }
+        </span>
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="card border">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 55px;">ID</th>
+                            <th>Bağışçı (Üye)</th>
+                            <th>Kampanya</th>
+                            <th class="text-end">Tutar</th>
+                            <th>Not</th>
+                            <th>Tarih</th>
+                            <th class="text-center">Durum</th>
+                            <th>Belgeler</th>
+                            <th style="width: 220px;" class="text-end">İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var d in Model)
+                        {
+                            <tr>
+                                <td>@d.Id</td>
+                                <td>@(d.User?.FullName ?? d.DonorName)</td>
+                                <td>
+                                    <strong>@(d.Campaign?.Title ?? "-")</strong>
+                                    @if (d.Campaign?.IsDeleted == true)
+                                    {
+                                        <span class="badge bg-secondary ms-1">Silinmiş Kampanya</span>
+                                    }
+                                    <div class="small text-muted">
+                                        @(string.IsNullOrWhiteSpace(d.Campaign?.CategoryName) ? "-" : d.Campaign.CategoryName) / @(d.Campaign?.City?.CityName ?? "-")
+                                    </div>
+                                </td>
+                                <td class="text-end">@d.Amount.ToString("N2") TL</td>
+                                <td class="small">@(string.IsNullOrWhiteSpace(d.Message) ? "-" : d.Message)</td>
+                                <td class="small">@d.DonationDate.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td class="text-center">
+                                    @if (d.ApprovalStatus == "Approved" || d.IsApproved)
+                                    {
+                                        <span class="badge bg-success">Onaylandı</span>
+                                    }
+                                    else if (d.ApprovalStatus == "Rejected")
+                                    {
+                                        <span class="badge bg-danger">Reddedildi</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">Onay Bekliyor</span>
+                                    }
+                                </td>
+                                <td class="small">
+                                    @if (d.Documents != null && d.Documents.Any())
+                                    {
+                                        <div class="d-flex flex-column gap-1">
+                                            @foreach (var doc in d.Documents)
+                                            {
+                                                <a asp-controller="Admin" asp-action="DownloadDocument" asp-route-id="@doc.Id" class="text-decoration-none">
+                                                    @doc.OriginalFileName
+                                                </a>
+                                            }
+                                        </div>
+                                    }
+                                    else if (d.ApprovalStatus == "Approved" || d.IsApproved)
+                                    {
+                                        <span class="text-muted">Belge yok</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    @if (d.ApprovalStatus == "Pending" && !d.IsApproved)
+                                    {
+                                        <div class="d-flex flex-wrap justify-content-end gap-1">
+                                            <form asp-controller="Admin" asp-action="ApproveDonation" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@d.Id" />
+                                                <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                                            </form>
+                                            <form asp-controller="Admin" asp-action="RejectDonation" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@d.Id" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
+                                            </form>
+                                            <form asp-controller="Admin" asp-action="DeleteDonation" method="post" class="d-inline" onsubmit="return confirm('Bu bağış çöp kutusuna taşınacaktır. Emin misiniz?');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@d.Id" />
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary">Sil</button>
+                                            </form>
+                                        </div>
+                                    }
+                                    else if (d.ApprovalStatus == "Rejected")
+                                    {
+                                        <div class="d-flex justify-content-end gap-1">
+                                            <form asp-controller="Admin" asp-action="ApproveDonation" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@d.Id" />
+                                                <button type="submit" class="btn btn-sm btn-outline-success">Onayla</button>
+                                            </form>
+                                            <form asp-controller="Admin" asp-action="DeleteDonation" method="post" class="d-inline" onsubmit="return confirm('Bu bağış çöp kutusuna taşınacaktır. Emin misiniz?');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@d.Id" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                            </form>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">Onaylandı</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card border">
+            <div class="card-body text-center py-5">
+                <p class="mb-3">Arama kriterlerinize uygun kayıt bulunamadı.</p>
+                <a asp-controller="Admin" asp-action="Donations" class="btn btn-outline-primary">Filtreyi Temizle</a>
+            </div>
+        </div>
+    }
+</div>

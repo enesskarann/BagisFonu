@@ -1,0 +1,251 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Admin Paneli";
+}
+
+<div class="card p-4 mb-4">
+    <div class="row align-items-center g-3">
+        <div class="col-lg-8">
+            <h2 class="mb-2">Bağış Fonu - Yönetim Paneli</h2>
+            <p class="text-muted mb-0">
+                Hoş geldiniz, <strong>@Model.UserFullName</strong>. Kampanyaları, bağış onaylarını ve raporları buradan yönetebilirsiniz.
+            </p>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+            <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+                <a asp-controller="Admin" asp-action="CreateCampaign" class="btn btn-primary">Yeni Kampanya Ekle</a>
+                <a asp-controller="Admin" asp-action="Donations" class="btn btn-outline-secondary">
+                    Bağış Yönetimi
+                    @if (Model.PendingDonationCount > 0)
+                    {
+                        <span class="badge bg-warning text-dark ms-1">@Model.PendingDonationCount</span>
+                    }
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (TempData["AdminSuccess"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["AdminSuccess"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+    </div>
+}
+
+@if (TempData["AdminError"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["AdminError"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+    </div>
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-muted small">Aktif Kampanya</div>
+                <div class="fs-4 fw-semibold">@Model.ActiveCampaignCount</div>
+                <div class="small text-muted">@Model.CategoryCount kategori, @Model.CityCount şehir</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-muted small">Toplam Onaylı Bağış</div>
+                <div class="fs-4 fw-semibold">@Model.TotalApprovedDonationAmount.ToString("N2") TL</div>
+                <div class="small text-muted">@Model.ApprovedDonationCount onaylı kayıt</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-muted small">Onay Bekleyen Bağış</div>
+                <div class="fs-4 fw-semibold">@Model.PendingDonationCount</div>
+                <div class="small text-muted">@Model.RejectedDonationCount reddedilen</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-muted small">Kullanıcı Sayısı</div>
+                <div class="fs-4 fw-semibold">@Model.TotalUsersCount</div>
+                <div class="small text-muted">@Model.UploadedDocumentCount belge, @Model.DeletedRecordsCount silinen</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h4 class="mb-3">Modüller</h4>
+<div class="row g-3 mb-4">
+    <div class="col-md-6 col-xl-3">
+        <div class="card h-100">
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title">Kampanyalar</h5>
+                <p class="card-text text-muted small flex-grow-1">
+                    Kampanyaları listeleyin, filtreleyin, düzenleyin veya yeni kampanya ekleyin.
+                </p>
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                    <a asp-controller="Admin" asp-action="Campaigns" class="btn btn-sm btn-outline-primary">Listele</a>
+                    <a asp-controller="Admin" asp-action="CreateCampaign" class="btn btn-sm btn-primary">Yeni Ekle</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card h-100">
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title">Bağış Yönetimi</h5>
+                <p class="card-text text-muted small flex-grow-1">
+                    Bağışları onaylayın/reddedin, belgeleri görüntüleyin ve Excel/PDF raporu indirin.
+                </p>
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                    <a asp-controller="Admin" asp-action="Donations" class="btn btn-sm btn-outline-primary">Listele</a>
+                    <a asp-controller="Admin" asp-action="ExportDonationsExcel" class="btn btn-sm btn-outline-secondary">Excel</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card h-100">
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title">Kullanıcılar</h5>
+                <p class="card-text text-muted small flex-grow-1">
+                    Üyeleri onaylayın ve kullanıcı rollerini güncelleyin.
+                </p>
+                <div class="mt-2">
+                    <a asp-controller="Admin" asp-action="UserManagement" class="btn btn-sm btn-outline-primary">
+                        Yönet
+                        @if (Model.PendingUsersCount > 0)
+                        {
+                            <span class="badge bg-warning text-dark ms-1">@Model.PendingUsersCount</span>
+                        }
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card h-100">
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title">Çöp Kutusu</h5>
+                <p class="card-text text-muted small flex-grow-1">
+                    Silinen kampanya ve bağış kayıtlarını görüntüleyip geri yükleyin.
+                </p>
+                <div class="mt-2">
+                    <a asp-controller="Admin" asp-action="Trash" class="btn btn-sm btn-outline-secondary">
+                        Aç (@Model.DeletedRecordsCount)
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Son 5 Kampanya</h5>
+                <a asp-controller="Admin" asp-action="Campaigns" class="btn btn-sm btn-outline-primary">Tümü</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Başlık</th>
+                            <th>Kategori / Şehir</th>
+                            <th class="text-end">Toplanan / Hedef</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.RecentCampaigns.Any())
+                        {
+                            @foreach (var c in Model.RecentCampaigns)
+                            {
+                                <tr>
+                                    <td>
+                                        <a asp-controller="Admin" asp-action="CampaignDetails" asp-route-id="@c.Id" class="text-decoration-none">
+                                            @c.Title
+                                        </a>
+                                    </td>
+                                    <td class="small text-muted">
+                                        @(string.IsNullOrWhiteSpace(c.CategoryName) ? "-" : c.CategoryName) / @(c.City?.CityName ?? "-")
+                                    </td>
+                                    <td class="text-end small">
+                                        @c.CurrentAmount.ToString("N0") / @c.TargetAmount.ToString("N0") TL
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="3" class="text-center text-muted py-4">Henüz aktif kampanya bulunmuyor.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Son 5 Bağış</h5>
+                <a asp-controller="Admin" asp-action="Donations" class="btn btn-sm btn-outline-primary">Tümü</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Bağışçı</th>
+                            <th>Kampanya</th>
+                            <th class="text-end">Tutar</th>
+                            <th class="text-center">Durum</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.RecentDonations.Any())
+                        {
+                            @foreach (var d in Model.RecentDonations)
+                            {
+                                <tr>
+                                    <td class="small">@(d.User?.FullName ?? d.DonorName)</td>
+                                    <td class="small text-muted">@(d.Campaign?.Title ?? "-")</td>
+                                    <td class="text-end small">@d.Amount.ToString("N2") TL</td>
+                                    <td class="text-center">
+                                        @if (d.ApprovalStatus == "Approved" || d.IsApproved)
+                                        {
+                                            <span class="badge bg-success">Onaylandı</span>
+                                        }
+                                        else if (d.ApprovalStatus == "Rejected")
+                                        {
+                                            <span class="badge bg-danger">Reddedildi</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark">Bekliyor</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">Henüz bağış kaydı bulunmuyor.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

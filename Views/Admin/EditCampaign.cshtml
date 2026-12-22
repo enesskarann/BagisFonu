@@ -1,0 +1,61 @@
+@model Campaign
+@{
+    ViewData["Title"] = "Kampanya Güncelle";
+}
+
+<div class="row">
+    <div class="col-md-6">
+        <h2>Kampanya Güncelle</h2>
+        <p class="text-muted">Kampanya bilgilerini güncelleyin.</p>
+
+        @if (TempData["AdminError"] != null)
+        {
+            <div class="alert alert-danger">@TempData["AdminError"]</div>
+        }
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger">
+                <div asp-validation-summary="All"></div>
+            </div>
+        }
+
+        <form asp-action="EditCampaign" asp-route-id="@Model.Id" method="post">
+            <input type="hidden" asp-for="Id" />
+
+            <div class="mb-3">
+                <label class="form-label">Kampanya Başlığı</label>
+                <input asp-for="Title" class="form-control" required />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Açıklama</label>
+                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Kategori</label>
+                <input asp-for="CategoryName" type="text" class="form-control" placeholder="Örn: Eğitim, Sağlık, Afet..." required />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Şehir</label>
+                <select asp-for="CityId" asp-items="ViewBag.Cities" class="form-control" required>
+                    <option value="">-- Şehir Seçiniz --</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Hedef Tutar (TL)</label>
+                <input asp-for="TargetAmount" type="number" step="0.01" min="1" class="form-control" required />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Şu Ana Kadar Toplanan Tutar (Değiştirilemez)</label>
+                <input type="text" class="form-control" value="@Model.CurrentAmount.ToString("N2") TL" disabled />
+            </div>
+
+            <button type="submit" class="btn btn-primary">Değişiklikleri Kaydet</button>
+            <a asp-controller="Admin" asp-action="Campaigns" class="btn btn-secondary">İptal</a>
+        </form>
+    </div>
+</div>

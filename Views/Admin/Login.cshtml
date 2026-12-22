@@ -1,0 +1,47 @@
+@{
+    ViewData["Title"] = "Admin Girişi";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <h2>Admin Girişi</h2>
+        <p class="text-muted">Lütfen yönetim paneline erişmek için giriş yapın.</p>
+
+        @if (ViewBag.Hata != null)
+        {
+            <div class="alert alert-danger">
+                @ViewBag.Hata
+            </div>
+        }
+
+        @if (TempData["Hata"] != null)
+        {
+            <div class="alert alert-danger">
+                @TempData["Hata"]
+            </div>
+        }
+
+        <form asp-action="Login" method="post">
+            <div class="mb-3">
+                <label class="form-label">Kullanıcı Adı</label>
+                <input type="text" name="username" class="form-control" placeholder="Kullanıcı adı girin" required />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Şifre</label>
+                <input type="password" name="password" class="form-control" placeholder="Şifre girin" required />
+            </div>
+
+            <button type="submit" class="btn btn-primary">Giriş Yap</button>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-link">Ana Sayfaya Dön</a>
+        </form>
+
+        <div class="mt-4 p-3 border rounded bg-light">
+            <small>
+                <strong>Giriş Bilgileri:</strong><br />
+                Yönetici: <code>admin</code> / Şifre: <code>1234</code><br />
+                Üye: <code>uye</code> / Şifre: <code>1234</code>
+            </small>
+        </div>
+    </div>
+</div>

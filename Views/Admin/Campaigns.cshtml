@@ -1,0 +1,129 @@
+@model List<Campaign>
+@{
+    ViewData["Title"] = "Kampanya Yönetimi";
+    var filter = ViewBag.Filter as CampaignFilterModel ?? new CampaignFilterModel();
+}
+
+<div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h2 class="mb-1">Kampanya Yönetimi</h2>
+            <p class="text-muted mb-0">Aktif kampanyaları filtreleyebilir, güncelleyebilir veya çöp kutusuna taşıyabilirsiniz.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-controller="Admin" asp-action="Trash" class="btn btn-outline-secondary">Çöp Kutusu</a>
+            <a asp-controller="Admin" asp-action="CreateCampaign" class="btn btn-primary">Yeni Kampanya Ekle</a>
+        </div>
+    </div>
+
+    @if (TempData["AdminSuccess"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["AdminSuccess"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+        </div>
+    }
+
+    @if (TempData["AdminError"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["AdminError"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+        </div>
+    }
+
+    <div class="card border mb-3">
+        <div class="card-body">
+            <form method="get" asp-controller="Admin" asp-action="Campaigns" class="row g-3 align-items-end">
+                <div class="col-md-4 col-lg-4">
+                    <label class="form-label small mb-1">Arama (Başlık / Kategori / Açıklama)</label>
+                    <input type="text" name="Search" value="@filter.Search" class="form-control" placeholder="Anahtar kelime..." />
+                </div>
+                <div class="col-md-4 col-lg-3">
+                    <label class="form-label small mb-1">Şehir</label>
+                    <select name="CityId" asp-items="ViewBag.Cities" class="form-select">
+                        <option value="">Tümü</option>
+                    </select>
+                </div>
+                <div class="col-6 col-lg-1">
+                    <label class="form-label small mb-1">Min TL</label>
+                    <input type="number" name="MinAmount" step="0.01" min="0" value="@(filter.MinAmount?.ToString(System.Globalization.CultureInfo.InvariantCulture))" class="form-control" placeholder="0" />
+                </div>
+                <div class="col-6 col-lg-1">
+                    <label class="form-label small mb-1">Max TL</label>
+                    <input type="number" name="MaxAmount" step="0.01" min="0" value="@(filter.MaxAmount?.ToString(System.Globalization.CultureInfo.InvariantCulture))" class="form-control" placeholder="Max" />
+                </div>
+                <div class="col-lg-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-fill">Filtrele</button>
+                    <a asp-controller="Admin" asp-action="Campaigns" class="btn btn-outline-secondary flex-fill">Temizle</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="mb-2">
+        <span class="text-muted small">Toplam <strong>@Model.Count</strong> aktif kampanya listeleniyor.</span>
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="card border">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 60px;">ID</th>
+                            <th>Kampanya Adı</th>
+                            <th>Kategori</th>
+                            <th>Şehir</th>
+                            <th class="text-end">Hedef Tutar</th>
+                            <th class="text-end">Toplanan Tutar</th>
+                            <th style="width: 240px;" class="text-end">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in Model)
+                        {
+                            var pct = c.TargetAmount > 0 ? Math.Min(100, (int)Math.Round(c.CurrentAmount / c.TargetAmount * 100m)) : 0;
+                            <tr>
+                                <td>@c.Id</td>
+                                <td>
+                                    <a asp-controller="Admin" asp-action="CampaignDetails" asp-route-id="@c.Id" class="fw-semibold text-decoration-none">
+                                        @c.Title
+                                    </a>
+                                    <div class="small text-muted text-truncate" style="max-width: 280px;">@c.Description</div>
+                                </td>
+                                <td>@(string.IsNullOrWhiteSpace(c.CategoryName) ? "-" : c.CategoryName)</td>
+                                <td>@(c.City?.CityName ?? "-")</td>
+                                <td class="text-end">@c.TargetAmount.ToString("N2") TL</td>
+                                <td class="text-end">
+                                    <div>@c.CurrentAmount.ToString("N2") TL</div>
+                                    <div class="progress mt-1" style="height: 5px;">
+                                        <div class="progress-bar bg-primary" style="width: @pct%"></div>
+                                    </div>
+                                </td>
+                                <td class="text-end">
+                                    <a asp-controller="Admin" asp-action="CampaignDetails" asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary">Detay</a>
+                                    <a asp-controller="Admin" asp-action="EditCampaign" asp-route-id="@c.Id" class="btn btn-sm btn-primary">Güncelle</a>
+                                    <form asp-controller="Admin" asp-action="DeleteCampaign" asp-route-id="@c.Id" method="post" class="d-inline" onsubmit="return confirm('Bu kampanya çöp kutusuna taşınacaktır. Emin misiniz?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card border">
+            <div class="card-body text-center py-5">
+                <p class="mb-3">Arama kriterlerinize uygun kayıt bulunamadı.</p>
+                <a asp-controller="Admin" asp-action="Campaigns" class="btn btn-outline-primary">Filtreyi Temizle</a>
+            </div>
+        </div>
+    }
+</div>

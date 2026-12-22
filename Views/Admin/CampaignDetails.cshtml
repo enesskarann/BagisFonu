@@ -1,0 +1,158 @@
+@model Campaign
+@{
+    ViewData["Title"] = "Kampanya Detayı";
+    var donations = ViewBag.Donations as List<Donation> ?? new List<Donation>();
+    var pct = Model.TargetAmount > 0 ? Math.Min(100, (int)Math.Round(Model.CurrentAmount / Model.TargetAmount * 100m)) : 0;
+}
+
+<div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h2 class="mb-1">@Model.Title</h2>
+            <p class="text-muted mb-0">
+                @(string.IsNullOrWhiteSpace(Model.CategoryName) ? "-" : Model.CategoryName) / @(Model.City?.CityName ?? "-")
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-controller="Admin" asp-action="Campaigns" class="btn btn-outline-secondary">Listeye Dön</a>
+            <a asp-controller="Admin" asp-action="EditCampaign" asp-route-id="@Model.Id" class="btn btn-primary">Güncelle</a>
+            <form asp-controller="Admin" asp-action="DeleteCampaign" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Bu kampanyayı çöp kutusuna taşımak istediğinize emin misiniz?');">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-danger">Sil</button>
+            </form>
+        </div>
+    </div>
+
+    @if (TempData["AdminSuccess"] != null)
+    {
+        <div class="alert alert-success">@TempData["AdminSuccess"]</div>
+    }
+    @if (TempData["AdminError"] != null)
+    {
+        <div class="alert alert-danger">@TempData["AdminError"]</div>
+    }
+
+    <div class="card border mb-4">
+        <div class="card-body">
+            <h6 class="text-muted">Açıklama</h6>
+            <p class="mb-4">@(string.IsNullOrWhiteSpace(Model.Description) ? "Açıklama girilmemiş." : Model.Description)</p>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                    <div class="p-3 rounded bg-light border">
+                        <div class="small text-muted">Hedef Tutar</div>
+                        <div class="fs-5 fw-semibold">@Model.TargetAmount.ToString("N2") TL</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 rounded bg-light border">
+                        <div class="small text-muted">Toplanan (Onaylı) Tutar</div>
+                        <div class="fs-5 fw-semibold">@Model.CurrentAmount.ToString("N2") TL</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 rounded bg-light border">
+                        <div class="small text-muted">Tamamlanma Oranı</div>
+                        <div class="fs-5 fw-semibold text-primary">%@pct</div>
+                    </div>
+                </div>
+            </div>
+            <div class="progress" style="height: 10px;">
+                <div class="progress-bar bg-primary" style="width: @pct%" role="progressbar" aria-valuenow="@pct" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border">
+        <div class="card-header bg-white">
+            <h5 class="mb-0">Bu Kampanyaya Yapılan Aktif Bağışlar (@donations.Count)</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Bağışçı</th>
+                        <th class="text-end">Tutar</th>
+                        <th>Tarih</th>
+                        <th class="text-center">Durum</th>
+                        <th>Belgeler</th>
+                        <th class="text-end">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (donations.Any())
+                    {
+                        @foreach (var d in donations)
+                        {
+                            <tr>
+                                <td>@d.Id</td>
+                                <td>@(d.User?.FullName ?? d.DonorName)</td>
+                                <td class="text-end">@d.Amount.ToString("N2") TL</td>
+                                <td class="small">@d.DonationDate.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td class="text-center">
+                                    @if (d.ApprovalStatus == "Approved" || d.IsApproved)
+                                    {
+                                        <span class="badge bg-success">Onaylandı</span>
+                                    }
+                                    else if (d.ApprovalStatus == "Rejected")
+                                    {
+                                        <span class="badge bg-danger">Reddedildi</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">Onay Bekliyor</span>
+                                    }
+                                </td>
+                                <td class="small">
+                                    @if (d.Documents != null && d.Documents.Any())
+                                    {
+                                        @foreach (var doc in d.Documents)
+                                        {
+                                            <a asp-controller="Admin" asp-action="DownloadDocument" asp-route-id="@doc.Id" class="d-block text-decoration-none">
+                                                @doc.OriginalFileName
+                                            </a>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    @if (d.ApprovalStatus == "Pending" && !d.IsApproved)
+                                    {
+                                        <form asp-controller="Admin" asp-action="ApproveDonation" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@d.Id" />
+                                            <input type="hidden" name="returnUrl" value="CampaignDetails" />
+                                            <input type="hidden" name="campaignId" value="@Model.Id" />
+                                            <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                                        </form>
+                                        <form asp-controller="Admin" asp-action="RejectDonation" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@d.Id" />
+                                            <input type="hidden" name="returnUrl" value="CampaignDetails" />
+                                            <input type="hidden" name="campaignId" value="@Model.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">Tamamlandı</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">Bu kampanyaya ait aktif bağış bulunmuyor.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

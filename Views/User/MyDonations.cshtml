@@ -1,0 +1,158 @@
+@model List<Donation>
+@{
+    ViewData["Title"] = "Bağış Geçmişim";
+    decimal totalDonated = ViewBag.TotalDonated ?? 0m;
+    decimal pendingTotal = ViewBag.PendingTotal ?? 0m;
+    decimal rejectedTotal = ViewBag.RejectedTotal ?? 0m;
+}
+
+<div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h2 class="mb-1">Bağış Geçmişim</h2>
+            <p class="text-muted mb-0">
+                Onaylanan Toplam: <strong>@totalDonated.ToString("N2") TL</strong>
+                @if (pendingTotal > 0)
+                {
+                    <span class="ms-2">| Onay Bekleyen: <strong>@pendingTotal.ToString("N2") TL</strong></span>
+                }
+                @if (rejectedTotal > 0)
+                {
+                    <span class="ms-2">| Reddedilen: <strong>@rejectedTotal.ToString("N2") TL</strong></span>
+                }
+                <span class="ms-2">(@(Model?.Count ?? 0) adet)</span>
+            </p>
+        </div>
+        <a asp-controller="User" asp-action="Index" class="btn btn-primary">Kampanyalara Dön</a>
+    </div>
+
+    <div class="alert alert-info small">
+        <strong>Belge Yükleme:</strong> Yalnızca <strong>Onaylandı</strong> durumundaki bağışlarınız için belge yükleyebilirsiniz.
+        İzin verilen uzantılar: <code>.pdf</code>, <code>.docx</code>, <code>.xlsx</code>, <code>.jpg</code>, <code>.png</code> (Maks. 5 MB).
+    </div>
+
+    @if (TempData["Basarili"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Basarili"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+        </div>
+    }
+
+    @if (TempData["Hata"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Hata"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+        </div>
+    }
+
+    <div class="card border">
+        <div class="table-responsive">
+            <table class="table table-hover table-striped align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 55px;">ID</th>
+                        <th>Kampanya</th>
+                        <th>Kategori / Şehir</th>
+                        <th class="text-end">Tutar</th>
+                        <th>Tarih</th>
+                        <th class="text-center">Durum</th>
+                        <th style="min-width: 270px;">Belge / Dekont</th>
+                        <th style="width: 160px;" class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        @foreach (var d in Model)
+                        {
+                            var isApprovedRow = (d.ApprovalStatus == "Approved" || d.IsApproved) && !d.IsDeleted;
+                            var isRejectedRow = d.ApprovalStatus == "Rejected";
+                            <tr>
+                                <td>@d.Id</td>
+                                <td>
+                                    <strong>@(d.Campaign?.Title ?? "-")</strong>
+                                    @if (!string.IsNullOrWhiteSpace(d.Message))
+                                    {
+                                        <div class="small text-muted">@d.Message</div>
+                                    }
+                                </td>
+                                <td class="small text-muted">
+                                    @(string.IsNullOrWhiteSpace(d.Campaign?.CategoryName) ? "-" : d.Campaign.CategoryName) / @(d.Campaign?.City?.CityName ?? "-")
+                                </td>
+                                <td class="text-end">@d.Amount.ToString("N2") TL</td>
+                                <td class="small">@d.DonationDate.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td class="text-center">
+                                    @if (isApprovedRow)
+                                    {
+                                        <span class="badge bg-success">Onaylandı</span>
+                                    }
+                                    else if (isRejectedRow)
+                                    {
+                                        <span class="badge bg-danger">Reddedildi</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">Onay Bekliyor</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (isApprovedRow)
+                                    {
+                                        @if (d.Documents != null && d.Documents.Any())
+                                        {
+                                            <div class="mb-2 d-flex flex-column gap-1">
+                                                @foreach (var doc in d.Documents)
+                                                {
+                                                    <a asp-controller="User" asp-action="DownloadDocument" asp-route-id="@doc.Id" class="small text-decoration-none">
+                                                        @doc.OriginalFileName (@doc.UploadedAt.ToString("dd.MM.yyyy"))
+                                                    </a>
+                                                }
+                                            </div>
+                                        }
+                                        <form asp-controller="User" asp-action="UploadDocument" method="post" enctype="multipart/form-data" class="d-flex gap-1 align-items-center">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="donationId" value="@d.Id" />
+                                            <input type="file" name="document" class="form-control form-control-sm" accept=".pdf,.docx,.xlsx,.jpg,.png" required />
+                                            <button type="submit" class="btn btn-sm btn-primary text-nowrap">Yükle</button>
+                                        </form>
+                                    }
+                                    else if (isRejectedRow)
+                                    {
+                                        <span class="text-muted small">Reddedildi (yükleme kapalı)</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">Onay sonrası yüklenebilir</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    @if (isApprovedRow)
+                                    {
+                                        <span class="text-muted small">Kilitli</span>
+                                    }
+                                    else if (isRejectedRow)
+                                    {
+                                        <a asp-controller="User" asp-action="DeleteDonation" asp-route-id="@d.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                                    }
+                                    else
+                                    {
+                                        <a asp-controller="User" asp-action="EditDonation" asp-route-id="@d.Id" class="btn btn-sm btn-primary">Güncelle</a>
+                                        <a asp-controller="User" asp-action="DeleteDonation" asp-route-id="@d.Id" class="btn btn-sm btn-danger">Sil</a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-5">Henüz yaptığınız bir bağış bulunmuyor.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

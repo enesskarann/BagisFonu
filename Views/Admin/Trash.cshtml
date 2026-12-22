@@ -1,0 +1,149 @@
+@model TrashViewModel
+@{
+    ViewData["Title"] = "Çöp Kutusu";
+}
+
+<div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h2 class="mb-1">Çöp Kutusu</h2>
+            <p class="text-muted mb-0">Silinen kampanya ve bağış kayıtlarını buradan geri yükleyebilirsiniz.</p>
+        </div>
+        <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-secondary">Panele Dön</a>
+    </div>
+
+    @if (TempData["AdminSuccess"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["AdminSuccess"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+        </div>
+    }
+
+    @if (TempData["AdminError"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["AdminError"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+        </div>
+    }
+
+    <div class="card border mb-4">
+        <div class="card-header bg-white">
+            <h5 class="mb-0">Silinen Kampanyalar (@Model.DeletedCampaigns.Count)</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 60px;">ID</th>
+                        <th>Kampanya Adı</th>
+                        <th>Kategori</th>
+                        <th>Şehir</th>
+                        <th class="text-end">Toplanan / Hedef</th>
+                        <th>Silinme Tarihi</th>
+                        <th style="width: 140px;" class="text-end">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.DeletedCampaigns.Any())
+                    {
+                        @foreach (var c in Model.DeletedCampaigns)
+                        {
+                            <tr>
+                                <td>@c.Id</td>
+                                <td>@c.Title</td>
+                                <td>@(string.IsNullOrWhiteSpace(c.CategoryName) ? "-" : c.CategoryName)</td>
+                                <td>@(c.City?.CityName ?? "-")</td>
+                                <td class="text-end small">
+                                    @c.CurrentAmount.ToString("N2") / @c.TargetAmount.ToString("N2") TL
+                                </td>
+                                <td class="small text-muted">
+                                    @(c.DeletedAt?.ToString("dd.MM.yyyy HH:mm") ?? "-")
+                                </td>
+                                <td class="text-end">
+                                    <form asp-controller="Admin" asp-action="RestoreCampaign" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@c.Id" />
+                                        <button type="submit" class="btn btn-sm btn-success">Geri Yükle</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">Silinen kampanya kaydı bulunmuyor.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card border">
+        <div class="card-header bg-white">
+            <h5 class="mb-0">Silinen Bağışlar (@Model.DeletedDonations.Count)</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 60px;">ID</th>
+                        <th>Bağışçı</th>
+                        <th>Kampanya</th>
+                        <th class="text-end">Tutar</th>
+                        <th class="text-center">Onay Durumu</th>
+                        <th>Silinme Tarihi</th>
+                        <th style="width: 140px;" class="text-end">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.DeletedDonations.Any())
+                    {
+                        @foreach (var d in Model.DeletedDonations)
+                        {
+                            <tr>
+                                <td>@d.Id</td>
+                                <td>@(d.User?.FullName ?? d.DonorName)</td>
+                                <td>@(d.Campaign?.Title ?? "-")</td>
+                                <td class="text-end">@d.Amount.ToString("N2") TL</td>
+                                <td class="text-center">
+                                    @if (d.ApprovalStatus == "Approved" || d.IsApproved)
+                                    {
+                                        <span class="badge bg-success">Onaylandı</span>
+                                    }
+                                    else if (d.ApprovalStatus == "Rejected")
+                                    {
+                                        <span class="badge bg-danger">Reddedildi</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">Onay Bekliyor</span>
+                                    }
+                                </td>
+                                <td class="small text-muted">
+                                    @(d.DeletedAt?.ToString("dd.MM.yyyy HH:mm") ?? "-")
+                                </td>
+                                <td class="text-end">
+                                    <form asp-controller="Admin" asp-action="RestoreDonation" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@d.Id" />
+                                        <button type="submit" class="btn btn-sm btn-success">Geri Yükle</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">Silinen bağış kaydı bulunmuyor.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

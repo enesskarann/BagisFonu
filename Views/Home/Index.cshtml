@@ -1,0 +1,77 @@
+﻿@model List<Campaign>
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    var userId = Context.Session.GetInt32("UserId");
+    var userRole = Context.Session.GetString("UserRole");
+    var isLoggedIn = userId.HasValue && !string.IsNullOrEmpty(userRole);
+}
+
+<div class="card p-4 mb-4">
+    <div class="row align-items-center g-3">
+        <div class="col-lg-8">
+            <h2 class="text-primary mb-2">Aktif Bağış Kampanyaları</h2>
+            <p class="text-muted mb-0">Platformda yer alan güncel kampanyaları ve toplanan tutarları buradan inceleyebilirsiniz.</p>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+            @if (isLoggedIn)
+            {
+                @if (userRole == "Admin")
+                {
+                    <a asp-controller="Admin" asp-action="Index" class="btn btn-primary">Admin Paneline Git</a>
+                }
+                else
+                {
+                    <a asp-controller="User" asp-action="Index" class="btn btn-primary">Bağış Yapmaya Git</a>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+@if (!isLoggedIn)
+{
+    <div class="alert alert-info">
+        Misafir bağışı kapalıdır. Bağış yapabilmek için lütfen
+        <a asp-controller="Account" asp-action="Login" class="alert-link">giriş yapın</a> veya
+        <a asp-controller="Account" asp-action="Register" class="alert-link">kayıt olun</a>.
+    </div>
+}
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Kampanya Adı</th>
+                    <th>Kategori</th>
+                    <th>Şehir</th>
+                    <th>Açıklama</th>
+                    <th class="text-end">Hedef Tutar</th>
+                    <th class="text-end">Toplanan Tutar</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@item.Title</td>
+                            <td>@(string.IsNullOrWhiteSpace(item.CategoryName) ? "-" : item.CategoryName)</td>
+                            <td>@(item.City?.CityName ?? "-")</td>
+                            <td class="text-muted">@item.Description</td>
+                            <td class="text-end text-nowrap">@item.TargetAmount.ToString("N2") TL</td>
+                            <td class="text-end text-nowrap">@item.CurrentAmount.ToString("N2") TL</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">Henüz aktif kampanya bulunmuyor.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
